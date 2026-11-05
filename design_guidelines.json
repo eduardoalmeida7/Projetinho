@@ -1,0 +1,173 @@
+{
+  "project_name": "PuxaFila — Esfiharia Aladim",
+  "theme_mode": "light",
+  "design_archetype": "operational_dashboard_preserved_visual_identity",
+  "preserved_identity": {
+    "original_rule": "RNF002: Preservar a identidade visual existente. Não substituir o template visual existente por outro. Preserve a identidade visual, a organização das telas, os componentes, as cores e a experiência de utilização.",
+    "border_radius": "14px",
+    "header_style": "linear-gradient(135deg, #2ecc71, #27ae60) with round white logo bordered yellow (#f1c40f) and title 'FILA DE ENTREGADORES'",
+    "nav_style": "horizontal white tab bar with emoji icons and active green border/tint"
+  },
+  "typography": {
+    "primary_font": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+    "heading_font": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+    "scale_px": {
+      "display": 32,
+      "h1": 24,
+      "h2": 20,
+      "h3": 18,
+      "body": 16,
+      "caption": 14
+    }
+  },
+  "colors": {
+    "surfaces": [
+      {
+        "name": "page",
+        "kind": "solid",
+        "bg": "#f4f7f6",
+        "on_bg": "#2c3e50",
+        "on_bg_muted": "#7f8c8d",
+        "roles": {
+          "link": "#27ae60",
+          "error": "#c0392b",
+          "success": "#27ae60",
+          "warning": "#d35400"
+        }
+      },
+      {
+        "name": "header_green",
+        "kind": "solid",
+        "bg": "#27ae60",
+        "on_bg": "#ffffff",
+        "on_bg_muted": "#ecf0f1",
+        "roles": {
+          "badge_bg": "#f1c40f",
+          "badge_text": "#2c3e50"
+        }
+      },
+      {
+        "name": "card_panel",
+        "kind": "solid",
+        "bg": "#ffffff",
+        "on_bg": "#2c3e50",
+        "on_bg_muted": "#7f8c8d",
+        "roles": {
+          "border": "#e2e8f0",
+          "stat_border_green": "#2ecc71",
+          "stat_border_yellow": "#f1c40f",
+          "stat_border_red": "#e74c3c",
+          "stat_border_gray": "#95a5a6"
+        }
+      },
+      {
+        "name": "queue_badge",
+        "kind": "solid",
+        "bg": "#f1c40f",
+        "on_bg": "#2c3e50",
+        "on_bg_muted": "#7f8c8d"
+      },
+      {
+        "name": "status_available",
+        "kind": "solid",
+        "bg": "#e8f8f5",
+        "on_bg": "#27ae60",
+        "on_bg_muted": "#2ecc71"
+      },
+      {
+        "name": "status_receiving",
+        "kind": "solid",
+        "bg": "#fef9e7",
+        "on_bg": "#b7950b",
+        "on_bg_muted": "#d4ac0d"
+      },
+      {
+        "name": "status_delivery",
+        "kind": "solid",
+        "bg": "#fdedec",
+        "on_bg": "#c0392b",
+        "on_bg_muted": "#e74c3c"
+      },
+      {
+        "name": "status_queue",
+        "kind": "solid",
+        "bg": "#ebedef",
+        "on_bg": "#566573",
+        "on_bg_muted": "#7f8c8d"
+      },
+      {
+        "name": "badge_simulated",
+        "kind": "solid",
+        "bg": "#fef3c7",
+        "on_bg": "#92400e",
+        "on_bg_muted": "#b45309"
+      },
+      {
+        "name": "badge_pending_whatsapp",
+        "kind": "solid",
+        "bg": "#fee2e2",
+        "on_bg": "#991b1b",
+        "on_bg_muted": "#b91c1c"
+      }
+    ],
+    "accent": "#2ecc71",
+    "on_accent": "#ffffff"
+  },
+  "entry_surfaces": {
+    "/": "operational dashboard — green gradient header, horizontal emoji navigation, responsive stat indicators, driver queue cards, live order lists",
+    "/login": "branded login panel — Aladim logo with yellow accent border, role picker (Administrador, Expedição, Cozinha, Garçom, Entregador), PIN/password input",
+    "/rastreio/:token": "public tracking view — clear SIMULAÇÃO banner, order status timeline, simulated live map card and driver details",
+    "/entregador": "mobile-first driver view — queue status position badge, active delivery actions, simulated GPS toggle"
+  },
+  "new_screens_design_extensions": {
+    "cozinha_kanban": {
+      "columns": [
+        {"id": "recebido", "label": "Recebido", "header_bg": "#ebedef", "border_color": "#95a5a6"},
+        {"id": "preparo", "label": "Em Preparo", "header_bg": "#fef9e7", "border_color": "#f1c40f"},
+        {"id": "pronto", "label": "Pronto para Entrega", "header_bg": "#e8f8f5", "border_color": "#2ecc71"}
+      ],
+      "style": "tablet-friendly horizontal drag/click columns with 14px border radius, big touch target status advance buttons, item checklists"
+    },
+    "expedicao_flow": {
+      "call_modal": "dialog with 14px radius, yellow 4px top border, bell animation, call counter dots, sound alert trigger, and Confirmar / Não Atendeu / Recusou action buttons",
+      "departure_action": "delivery departure dialog with invoice photo/receipt upload simulation, driver assign confirmation, and WhatsApp dispatch trigger"
+    },
+    "rastreio_timeline_and_map": {
+      "simulation_banner": "prominent #fef3c7 banner stating 'MODO SIMULAÇÃO — Demonstração em tempo real'",
+      "timeline": "vertical stepper with green completed steps, yellow pulse for active stage, and gray pending markers",
+      "map_card": "container with 14px radius, interactive simulated Leaflet/Canvas route showing store location, driver position, and customer destination"
+    },
+    "mensagens_whatsapp": {
+      "badges": {
+        "pending": "red/amber pill 'PENDENTE / Não enviado' for unsent queue items with retry trigger",
+        "sent": "green pill 'ENVIADO' with timestamp and recipient number"
+      }
+    }
+  },
+  "motion": {
+    "transitions": "transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease",
+    "queue_movement": "smooth 200ms slide for driver reordering",
+    "modal_sheet": "spring slide-up from bottom on mobile devices (< 768px)"
+  },
+  "accessibility": {
+    "wcag_target": "AA",
+    "contrast_ratio": "minimum 4.5:1 for body and labels against light backgrounds",
+    "sound_alerts": "visual toast + pulsing indicator fallback when sound toggle is muted",
+    "mobile_touch_targets": "minimum 44px for buttons, status tabs, and call buttons"
+  },
+  "component_path": {
+    "header": "/app/frontend/src/components/Header.tsx",
+    "navigation": "/app/frontend/src/components/Navigation.tsx",
+    "stat_cards": "/app/frontend/src/components/StatCards.tsx",
+    "queue_card": "/app/frontend/src/components/QueueCard.tsx",
+    "call_modal": "/app/frontend/src/components/CallModal.tsx",
+    "cozinha_board": "/app/frontend/src/components/CozinhaBoard.tsx",
+    "tracking_view": "/app/frontend/src/pages/Rastreio.tsx"
+  },
+  "instructions_to_main_agent": [
+    "Strictly follow RNF002: Do not swap out the visual identity. Maintain the original color palette (--green: #2ecc71, --green-dark: #27ae60, --yellow: #f1c40f, --red: #e74c3c, --gray: #95a5a6, --bg: #f4f7f6, --text: #2c3e50, radius: 14px).",
+    "Include data-testid on every interactive button, input, tab, queue card, status button, and modal trigger.",
+    "Implement bottom sheet behavior on mobile viewports (< 768px) and centered dialogs on desktop.",
+    "Ensure sound effects can be toggled on/off in the header clock/audio control block."
+  ]
+}
