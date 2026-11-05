@@ -20,6 +20,8 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "gps_desatualizado_s": 120,
     "loja_lat": -22.9068,
     "loja_lng": -43.1729,
+    "limite_cozinha_min": 20,
+    "limite_expedicao_min": 10,
 }
 
 

@@ -8,6 +8,7 @@ import { apiGet, apiPost, errMsg } from "@/lib/api";
 import { COURIER_LABEL, can, hm, money } from "@/lib/format";
 import { useSettings } from "@/lib/hooks";
 import { playBell } from "@/lib/sound";
+import Elapsed, { sinceStatus } from "@/components/Elapsed";
 import type { Call, Courier, Order } from "@/lib/types";
 
 export default function Fila() {
@@ -93,6 +94,9 @@ export default function Fila() {
               <span className="queue-position">{i + 1}</span>
               <span>Pedido #{o.numero}</span>
               <DemoTag show={o.is_demo} />
+              <span style={{ marginLeft: "auto" }}>
+                <Elapsed since={sinceStatus(o)} limitMin={settings?.limite_expedicao_min ?? 10} testid={`waiting-timer-${o.numero}`} />
+              </span>
             </div>
             <div className="queue-meta">
               <strong>{o.cliente}</strong>

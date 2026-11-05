@@ -227,6 +227,8 @@ class Settings(BaseModel):
     gps_desatualizado_s: int = Field(ge=30, le=3600)
     loja_lat: float = Field(ge=-90, le=90)
     loja_lng: float = Field(ge=-180, le=180)
+    limite_cozinha_min: int = Field(default=20, ge=1, le=240)
+    limite_expedicao_min: int = Field(default=10, ge=1, le=240)
 
 
 class CourierStat(BaseModel):

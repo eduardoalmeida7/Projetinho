@@ -180,6 +180,8 @@ export interface Settings {
   gps_desatualizado_s: number;
   loja_lat: number;
   loja_lng: number;
+  limite_cozinha_min: number;
+  limite_expedicao_min: number;
 }
 
 export interface CourierStat {

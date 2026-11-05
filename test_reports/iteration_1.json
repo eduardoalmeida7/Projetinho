@@ -1,0 +1,74 @@
+{
+  "iteration": 1,
+  "summary": "All 6 acceptance criteria exercised across 4 backend test files (10 tests) and 5 browser checks. Everything passed.",
+  "passed": 9,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [],
+  "retest_needed": false,
+  "checks": [
+    {
+      "criterion": "Audit report has date filters (Período select + custom date range) and results vary by period",
+      "name": "test_tscheck_audit_date_filters.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "GET /api/audit?periodo=hoje -> 200, 47+ rows; GET /api/audit?periodo=ontem -> 200, 0 rows; GET /api/audit?periodo=todos -> 200, rows>0. 3 tests passed."
+    },
+    {
+      "criterion": "Audit report has date filters (Período select + custom date range) and results vary by period",
+      "name": "audit-date-filters-visible",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Logged in as expedicao@aladim.com; Histórico > Auditoria shows select with options [Todo o histórico, Hoje, Ontem, Últimos 7 dias, Últimos 30 dias, Período personalizado]. Hoje=67 registro(s), Ontem=0 registro(s); selecting Período personalizado revealed date inputs."
+    },
+    {
+      "criterion": "Audit filters by action and user combine with date",
+      "name": "test_tscheck_audit_combined_filters.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "GET /api/audit?periodo=hoje&acao=LOGIN -> 200, all rows acao=LOGIN; adding usuario=Caixa narrows to rows where usuario_nome contains 'caixa' and count <= acao-only count. 2 tests passed."
+    },
+    {
+      "criterion": "Audit filters by action and user combine with date",
+      "name": "audit-combined-filters",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Selecting Ação=LOGIN narrowed to 41 registro(s); then typing usuario='Caixa' narrowed further to 2 registro(s), table text contained 'caixa'."
+    },
+    {
+      "criterion": "Audit export respects filters (CSV/PDF download + API contract)",
+      "name": "test_tscheck_audit_export.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "GET /api/audit/export?formato=pdf&periodo=hoje -> 200 application/pdf (%PDF magic bytes); GET /api/audit/export?formato=csv&periodo=hoje -> 200, first line 'Data/hora;Ação;Detalhes;Usuário;Perfil'. 2 tests passed."
+    },
+    {
+      "criterion": "Audit export respects filters (CSV/PDF download + API contract)",
+      "name": "audit-export-downloads",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Clicking CSV button triggered download 'puxafila-auditoria.csv'; clicking PDF button triggered download 'puxafila-auditoria.pdf'."
+    },
+    {
+      "criterion": "API validation and permissions on audit endpoint",
+      "name": "test_tscheck_audit_permissions.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "GET /api/audit?periodo=custom&inicio=2026-11-05&fim=2026-11-01 -> 422 'Data final anterior à inicial'; cozinha role GET /api/audit -> 403; unauthenticated GET /api/audit -> 401. 3 tests passed."
+    },
+    {
+      "criterion": "Waiting timers on kitchen cards (red ATRASADO badge after limite_cozinha_min)",
+      "name": "kitchen-card-timer-badge",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Logged in as cozinha@aladim.com; found data-testid kitchen-timer-D1003 (⏱ 54:13 · ATRASADO) and kitchen-timer-D1002 (⏱ 58:13 · ATRASADO) — both over the 20-min limite_cozinha_min."
+    },
+    {
+      "criterion": "Painel TV accessible from Expedição nav, shows 3 columns without errors",
+      "name": "expedicao-painel-tv-navigation",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Clicked 'Painel TV' nav link, URL changed to /painel; 'Próximos da fila', 'Aguardando saída', 'Em entrega' headings all visible; no pageerror events fired."
+    }
+  ]
+}

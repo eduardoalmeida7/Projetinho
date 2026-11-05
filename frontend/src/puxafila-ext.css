@@ -53,3 +53,26 @@ h2,h3{font-weight:800}
 .driver-actions .btn{width:100%;min-height:56px;font-size:1.05rem;margin-top:10px}
 .msg-text{font-size:.85rem;color:var(--text);white-space:pre-wrap}
 .call-alert{border:3px solid var(--yellow);background:#fffbea}
+.elapsed{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;font-weight:900;font-size:.78rem;font-variant-numeric:tabular-nums;transition:background-color .3s ease,color .3s ease}
+.elapsed.ok{background:rgba(46,204,113,.15);color:#208d4d}
+.elapsed.warn{background:rgba(241,196,15,.22);color:#876d00}
+.elapsed.late{background:var(--red);color:#fff;animation:pulse-red 1.2s ease infinite}
+.elapsed.big{font-size:1.4rem;padding:6px 14px}
+.kanban-card.late,.queue-card.late{border:2px solid var(--red)}
+@keyframes pulse-red{0%,100%{box-shadow:0 0 0 0 rgba(231,76,60,.5)}50%{box-shadow:0 0 0 6px rgba(231,76,60,0)}}
+/* Painel TV */
+.tv{min-height:100vh;background:var(--bg)}
+.tv main{max-width:none;padding:20px 28px}
+.tv-grid{display:grid;grid-template-columns:1fr;gap:20px}
+@media (min-width:1000px){.tv-grid{grid-template-columns:1.1fr 1fr 1fr}}
+.tv-col{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;border-top:7px solid var(--green)}
+.tv-col.yellow{border-top-color:var(--yellow)}
+.tv-col.red{border-top-color:var(--red)}
+.tv-col h3{margin:0 0 12px;font-size:1.5rem}
+.tv-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--gray-light);font-size:1.45rem;font-weight:800}
+.tv-row:last-child{border-bottom:0}
+.tv-row .queue-position{min-width:48px;height:48px;font-size:1.4rem}
+.tv-row small{display:block;font-size:.95rem;color:var(--gray-dark);font-weight:700}
+.tv-call{background:var(--yellow);color:#3d3000;border-radius:18px;padding:22px 26px;margin-bottom:20px;font-size:clamp(1.8rem,4vw,3.2rem);font-weight:900;text-align:center;animation:tvflash 1s ease infinite;box-shadow:0 10px 40px rgba(241,196,15,.45)}
+@keyframes tvflash{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+.tv-empty{font-size:1.2rem;color:var(--gray-dark);padding:20px 0;text-align:center}

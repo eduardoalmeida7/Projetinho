@@ -15,6 +15,7 @@ import Mensagens from "@/pages/Mensagens";
 import Sistema from "@/pages/Sistema";
 import Entregador from "@/pages/Entregador";
 import Rastreio from "@/pages/Rastreio";
+import PainelTV from "@/pages/PainelTV";
 
 // Guarda de rota na interface (o backend valida as permissões de verdade).
 function Guard({ path, children }: { path: string; children: React.ReactNode }) {
@@ -42,6 +43,7 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/rastreio/:token" element={<Rastreio />} />
+        <Route path="/painel" element={<PainelTV />} />
         <Route element={<Shell />}>
           {PAGES.map(([p, el]) => (
             <Route key={p} path={p} element={<Guard path={p}>{el}</Guard>} />

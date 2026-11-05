@@ -155,25 +155,12 @@ def table_for(tipo: str, docs: list[dict], s: Summary) -> tuple[str, list[str], 
 
 
 def latin(v: str) -> str:
+    v = v.replace("→", "->").replace("—", "-").replace("–", "-").replace("…", "...")
     return v.encode("latin-1", "replace").decode("latin-1")
 
 
-@router.get("/reports/export")
-async def export(tipo: str = Query(...), formato: str = Query("csv"), f: Filters = Depends(filters), _: dict = Depends(require("operador"))):
-    a, b, docs = await load_orders(**f)
-    couriers = await db.couriers.find({}, {"_id": 0}).to_list(500)
-    s = build_summary(a, b, docs, couriers)
-    title, head, rows = table_for(tipo, docs, s)
-    fname = f"puxafila-{tipo}-{s.inicio}_{s.fim}"
-    if formato == "csv":
-        buf = io.StringIO()
-        w = csv.writer(buf, delimiter=";")
-        w.writerow(head)
-        w.writerows(rows)
-        return Response("\ufeff" + buf.getvalue(), media_type="text/csv; charset=utf-8",
-                        headers={"Content-Disposition": f'attachment; filename="{fname}.csv"'})
-    if formato != "pdf":
-        raise HTTPException(422, "Formato inválido")
+def make_pdf(title: str, lines: list[str], head: list[str], rows: list[list[str]]) -> bytes:
+    """PDF no padrão visual do PuxaFila (faixa verde + tabela)."""
     pdf = FPDF(orientation="L", format="A4")
     pdf.set_auto_page_break(True, 12)
     pdf.add_page()
@@ -183,10 +170,8 @@ async def export(tipo: str = Query(...), formato: str = Query("csv"), f: Filters
     pdf.cell(0, 12, latin(f"PuxaFila - Esfiharia Aladim | {title}"), fill=True, new_x="LMARGIN", new_y="NEXT")
     pdf.set_text_color(44, 62, 80)
     pdf.set_font("Helvetica", "", 9)
-    pdf.cell(0, 7, latin(f"Período: {a.strftime('%d/%m/%Y')} a {b.strftime('%d/%m/%Y')}  |  Gerado em {datetime.now(ZONE).strftime('%d/%m/%Y %H:%M')}"),
-             new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(0, 7, latin(f"Recebidos: {s.recebidos}  Entregues: {s.concluidas}  Cancelados: {s.cancelados}  Faturamento: R$ {s.faturamento:.2f}  Ticket médio: R$ {s.ticket_medio:.2f}"),
-             new_x="LMARGIN", new_y="NEXT")
+    for ln in lines + [f"Gerado em {datetime.now(ZONE).strftime('%d/%m/%Y %H:%M')}"]:
+        pdf.cell(0, 7, latin(ln), new_x="LMARGIN", new_y="NEXT")
     pdf.ln(2)
     pdf.set_font("Helvetica", "", 8)
     pdf.set_fill_color(255, 255, 255)
@@ -198,5 +183,35 @@ async def export(tipo: str = Query(...), formato: str = Query("csv"), f: Filters
             rr = t.row()
             for v in row:
                 rr.cell(latin(str(v)))
-    return Response(bytes(pdf.output()), media_type="application/pdf",
-                    headers={"Content-Disposition": f'attachment; filename="{fname}.pdf"'})
+    return bytes(pdf.output())
+
+
+def make_csv(head: list[str], rows: list[list[str]]) -> str:
+    buf = io.StringIO()
+    w = csv.writer(buf, delimiter=";")
+    w.writerow(head)
+    w.writerows(rows)
+    return "\ufeff" + buf.getvalue()
+
+
+def file_response(content: bytes | str, formato: str, fname: str) -> Response:
+    media = "application/pdf" if formato == "pdf" else "text/csv; charset=utf-8"
+    return Response(content, media_type=media, headers={"Content-Disposition": f'attachment; filename="{fname}.{formato}"'})
+
+
+@router.get("/reports/export")
+async def export(tipo: str = Query(...), formato: str = Query("csv"), f: Filters = Depends(filters), _: dict = Depends(require("operador"))):
+    if formato not in ("csv", "pdf"):
+        raise HTTPException(422, "Formato inválido")
+    a, b, docs = await load_orders(**f)
+    couriers = await db.couriers.find({}, {"_id": 0}).to_list(500)
+    s = build_summary(a, b, docs, couriers)
+    title, head, rows = table_for(tipo, docs, s)
+    fname = f"puxafila-{tipo}-{s.inicio}_{s.fim}"
+    if formato == "csv":
+        return file_response(make_csv(head, rows), "csv", fname)
+    lines = [
+        f"Período: {a.strftime('%d/%m/%Y')} a {b.strftime('%d/%m/%Y')}",
+        f"Recebidos: {s.recebidos}  Entregues: {s.concluidas}  Cancelados: {s.cancelados}  Faturamento: R$ {s.faturamento:.2f}  Ticket médio: R$ {s.ticket_medio:.2f}",
+    ]
+    return file_response(make_pdf(title, lines, head, rows), "pdf", fname)

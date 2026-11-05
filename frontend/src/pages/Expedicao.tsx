@@ -8,6 +8,7 @@ import { apiGet, apiPost, errMsg } from "@/lib/api";
 import { can, dt, money } from "@/lib/format";
 import { useSettings } from "@/lib/hooks";
 import type { LocationOut, Order } from "@/lib/types";
+import Elapsed, { sinceStatus } from "@/components/Elapsed";
 
 function LastLocation({ order, stale }: { order: Order; stale: number }) {
   const loc = useQuery({ queryKey: ["location", order.id], queryFn: () => apiGet<LocationOut | null>(`/tracking/order/${order.id}`), refetchInterval: 5000 });
@@ -93,6 +94,11 @@ export default function Expedicao() {
             <article key={o.id} className="card queue-card" style={{ gridColumn: o.status !== "ENTREGADOR_ASSOCIADO" ? "1 / -1" : undefined }} data-testid={`expedicao-card-${o.numero}`}>
               <div className="queue-head">
                 Pedido #{o.numero} <StatusPill status={o.status} testid={`expedicao-status-${o.numero}`} /> <DemoTag show={o.is_demo} />
+                {o.status === "ENTREGADOR_ASSOCIADO" && (
+                  <span style={{ marginLeft: "auto" }}>
+                    <Elapsed since={sinceStatus(o)} limitMin={settings?.limite_expedicao_min ?? 10} testid={`expedicao-timer-${o.numero}`} />
+                  </span>
+                )}
               </div>
               <div className="queue-meta">
                 <strong>{o.cliente}</strong> · {o.telefone}

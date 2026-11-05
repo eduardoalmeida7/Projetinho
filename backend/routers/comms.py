@@ -1,6 +1,7 @@
 """Rastreamento GPS, mensagens ao cliente e auditoria."""
 
 import random
+import re
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
@@ -10,6 +11,7 @@ from lib.db import db
 from lib.messaging import dispatch, whatsapp_configured
 from models.schemas import AuditEntry, ChannelStatus, LocationIn, LocationOut, Message, PublicTracking, StatusEvent
 from routers.orders import get_order, set_status
+from routers.reports import file_response, fmt, make_csv, make_pdf, period
 
 router = APIRouter()
 ON_ROUTE = {"SAIU_PARA_ENTREGA", "EM_ROTA"}
@@ -120,16 +122,55 @@ async def mark_manual(id: str, user: dict = Depends(require("operador", "expedic
 
 
 # ---------------- auditoria ----------------
-@router.get("/audit", response_model=list[AuditEntry])
-async def list_audit(
+def audit_filters(
     entidade_id: str | None = None,
     acao: str | None = Query(default=None, max_length=40),
-    limit: int = Query(default=300, le=2000),
-    _: dict = Depends(require("operador", "expedicao")),
-):
+    usuario: str | None = Query(default=None, max_length=60),
+    periodo: str = "todos",
+    inicio: str | None = None,
+    fim: str | None = None,
+) -> dict:
     flt: dict = {}
     if entidade_id:
         flt["entidade_id"] = entidade_id
     if acao:
-        flt["acao"] = acao
+        flt["acao"] = {"$regex": re.escape(acao.strip().upper()), "$options": "i"}
+    if usuario:
+        flt["usuario_nome"] = {"$regex": re.escape(usuario.strip()), "$options": "i"}
+    if periodo != "todos":
+        a, b = period(periodo, inicio, fim)
+        flt["em"] = {"$gte": a, "$lte": b}
+    return flt
+
+
+@router.get("/audit", response_model=list[AuditEntry])
+async def list_audit(
+    flt: dict = Depends(audit_filters),
+    limit: int = Query(default=500, le=5000),
+    _: dict = Depends(require("operador", "expedicao")),
+):
     return [AuditEntry(**a) for a in await db.audit.find(flt, {"_id": 0}).sort("em", -1).to_list(limit)]
+
+
+@router.get("/audit/export")
+async def export_audit(
+    formato: str = Query("csv"),
+    flt: dict = Depends(audit_filters),
+    periodo: str = "todos",
+    inicio: str | None = None,
+    fim: str | None = None,
+    _: dict = Depends(require("operador", "expedicao")),
+):
+    if formato not in ("csv", "pdf"):
+        raise HTTPException(422, "Formato inválido")
+    docs = await db.audit.find(flt, {"_id": 0}).sort("em", -1).to_list(20000)
+    head = ["Data/hora", "Ação", "Detalhes", "Usuário", "Perfil"]
+    rows = [[fmt(a["em"]), a["acao"], a.get("detalhes", ""), a["usuario_nome"], a["usuario_role"]] for a in docs]
+    label = "Todo o histórico"
+    if periodo != "todos":
+        a, b = period(periodo, inicio, fim)
+        label = f"Período: {a.strftime('%d/%m/%Y')} a {b.strftime('%d/%m/%Y')}"
+    fname = f"puxafila-auditoria-{periodo}"
+    if formato == "csv":
+        return file_response(make_csv(head, rows), "csv", fname)
+    return file_response(make_pdf("Relatório de auditoria", [label, f"{len(rows)} registro(s)"], head, rows), "pdf", fname)

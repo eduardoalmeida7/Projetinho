@@ -51,6 +51,14 @@ function SettingsCard() {
           <label htmlFor="s-rep">Repetir alerta a cada (s, 0 = não)</label>
           <input id="s-rep" type="number" min={0} max={60} value={f.repetir_segundos} onChange={num("repetir_segundos")} data-testid="settings-repetir-input" />
         </div>
+        <div className="form-group">
+          <label htmlFor="s-lim-coz">Alerta de atraso na cozinha (min)</label>
+          <input id="s-lim-coz" type="number" min={1} max={240} value={f.limite_cozinha_min} onChange={num("limite_cozinha_min")} data-testid="settings-limite-cozinha-input" />
+        </div>
+        <div className="form-group">
+          <label htmlFor="s-lim-exp">Alerta de espera na expedição (min)</label>
+          <input id="s-lim-exp" type="number" min={1} max={240} value={f.limite_expedicao_min} onChange={num("limite_expedicao_min")} data-testid="settings-limite-expedicao-input" />
+        </div>
         <div className="form-group full">
           <label className="checkbox-row">
             <input className="checkbox-input" type="checkbox" checked={f.exigir_todas_chamadas} onChange={(e) => setF({ ...f, exigir_todas_chamadas: e.target.checked })} data-testid="settings-exigir-checkbox" />

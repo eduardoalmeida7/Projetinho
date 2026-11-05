@@ -5,7 +5,7 @@ import { apiGet } from "@/lib/api";
 import { useMe } from "@/lib/hooks";
 import { endSession } from "@/lib/session";
 import { isSoundOn, onSoundChange, playBell, setSound } from "@/lib/sound";
-import { ROLE_LABEL, TABS, canSee } from "@/lib/format";
+import { ROLE_LABEL, TABS, can, canSee } from "@/lib/format";
 
 export function Header({ children }: { children?: React.ReactNode }) {
   const [clock, setClock] = useState(() => new Date().toLocaleTimeString("pt-BR"));
@@ -97,6 +97,11 @@ export default function Shell() {
               {t.label}
             </NavLink>
           ))}
+          {user && can(user.role, "operador", "expedicao") && (
+            <NavLink to="/painel" className="tab-btn" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }} data-testid="nav-tab-painel">
+              📺 Painel TV
+            </NavLink>
+          )}
         </div>
       </nav>
       <main>

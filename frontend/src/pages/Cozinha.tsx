@@ -3,6 +3,8 @@ import { toast } from "sonner";
 import { DemoTag, useRefreshOps, useUser } from "@/components/common";
 import { apiGet, apiPost, errMsg } from "@/lib/api";
 import { can, hm } from "@/lib/format";
+import { useSettings } from "@/lib/hooks";
+import Elapsed, { sinceStatus } from "@/components/Elapsed";
 import type { Order, OrderStatus } from "@/lib/types";
 
 const COLS: { status: OrderStatus; label: string; cls: string; next: OrderStatus; action: string }[] = [
@@ -31,6 +33,7 @@ export default function Cozinha() {
     },
   });
   const list = [...(orders.data ?? [])].sort((a, b) => a.recebido_em.localeCompare(b.recebido_em));
+  const limite = useSettings().data?.limite_cozinha_min ?? 20;
 
   return (
     <section data-testid="cozinha-page">
@@ -53,8 +56,11 @@ export default function Cozinha() {
                 {!items.length && <div className="empty">—</div>}
                 {items.map((o) => (
                   <div key={o.id} className="kanban-card" data-testid={`kitchen-card-${o.numero}`}>
-                    <div className="queue-head">
-                      #{o.numero} <DemoTag show={o.is_demo} />
+                    <div className="queue-head" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
+                      <span>
+                        #{o.numero} <DemoTag show={o.is_demo} />
+                      </span>
+                      <Elapsed since={sinceStatus(o)} limitMin={limite} testid={`kitchen-timer-${o.numero}`} />
                     </div>
                     <div className="queue-meta" style={{ margin: "6px 0 0" }}>
                       <strong>{o.cliente}</strong> · recebido {hm(o.recebido_em)}

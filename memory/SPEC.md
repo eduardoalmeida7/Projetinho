@@ -38,3 +38,10 @@ Backup JSON v2 (`puxafila-backup-v2`), restauração v2 (substitui dados operaci
 
 ## Seed
 Usuários de `memory/test_credentials.md` + motoqueiro "Entregador Teste" (id courier-teste) vinculado ao usuário entregador.
+
+## Iteração 2
+- Auditoria (Histórico → Auditoria): filtros periodo=todos|hoje|ontem|7d|30d|custom (inicio/fim), ação, usuário; GET /api/audit e export GET /api/audit/export?formato=csv|pdf (operador, expedicao, admin).
+- Cronômetros de espera (components/Elapsed.tsx) na Cozinha, Fila e Expedição; limites em settings `limite_cozinha_min` (20) e `limite_expedicao_min` (10); amarelo ≥75%, vermelho "ATRASADO".
+- Painel TV: rota /painel (operador/expedição/admin), chamada ativa em destaque com campainha, próximos da fila, aguardando saída, em entrega.
+- Documento de casos de uso: /app/docs/casos_de_uso.md (atores, diagramas Mermaid, UC01–UC20, matriz de permissões, regras de negócio).
+- WhatsApp real: depende de WHATSAPP_TOKEN + WHATSAPP_PHONE_NUMBER_ID em backend/.env (opcional WHATSAPP_GRAPH_VERSION).
