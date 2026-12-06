@@ -170,10 +170,14 @@ async def kitchen_step(id: str, body: KitchenIn, user: dict = Depends(require("c
     doc = await set_status(id, body.para, user, expect={KITCHEN_FLOW[body.para]})
     labels = {"EM_PREPARO": "PREPARO_INICIADO", "PRONTO": "PEDIDO_PRONTO", "AGUARDANDO_ENTREGADOR": "LIBERADO_EXPEDICAO"}
     await audit(user, labels[body.para], "pedido", id, f"#{doc['numero']}")
+    if body.para == "PRONTO":
+        # pedido pronto entra direto na fila da expedição (sem etapa manual extra)
+        doc = await set_status(id, "AGUARDANDO_ENTREGADOR", user, expect={"PRONTO"})
+        await audit(user, "LIBERADO_EXPEDICAO", "pedido", id, f"#{doc['numero']} (automático ao ficar pronto)")
+        await notify_customer(doc, "PRONTO")
+        return Order(**doc)
     if body.para == "EM_PREPARO":
         await notify_customer(doc, "PREPARO")
-    elif body.para == "PRONTO":
-        await notify_customer(doc, "PRONTO")
     return Order(**doc)
 
 

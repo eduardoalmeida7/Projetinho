@@ -10,7 +10,7 @@ import type { Order, OrderStatus } from "@/lib/types";
 const COLS: { status: OrderStatus; label: string; cls: string; next: OrderStatus; action: string }[] = [
   { status: "RECEBIDO", label: "Recebido", cls: "", next: "EM_PREPARO", action: "▶ Iniciar preparo" },
   { status: "EM_PREPARO", label: "Em preparação", cls: "yellow", next: "PRONTO", action: "✓ Marcar pronto" },
-  { status: "PRONTO", label: "Pronto para retirada", cls: "green", next: "AGUARDANDO_ENTREGADOR", action: "📦 Liberar p/ expedição" },
+  { status: "PRONTO", label: "Pronto · na expedição", cls: "green", next: "AGUARDANDO_ENTREGADOR", action: "📦 Liberar p/ expedição" },
 ];
 
 export default function Cozinha() {
@@ -18,13 +18,13 @@ export default function Cozinha() {
   const refresh = useRefreshOps();
   const orders = useQuery({
     queryKey: ["orders", "cozinha"],
-    queryFn: () => apiGet<Order[]>("/orders?status=RECEBIDO,EM_PREPARO,PRONTO"),
+    queryFn: () => apiGet<Order[]>("/orders?status=RECEBIDO,EM_PREPARO,PRONTO,AGUARDANDO_ENTREGADOR"),
     refetchInterval: 4000,
   });
   const step = useMutation({
     mutationFn: ({ id, para }: { id: string; para: OrderStatus }) => apiPost<Order>(`/orders/${id}/kitchen`, { para }),
     onSuccess: (o) => {
-      toast.success(`Pedido #${o.numero}: ${o.status === "AGUARDANDO_ENTREGADOR" ? "liberado para a expedição" : o.status === "PRONTO" ? "pronto" : "em preparação"}.`);
+      toast.success(`Pedido #${o.numero}: ${o.status === "AGUARDANDO_ENTREGADOR" ? "pronto e enviado para a expedição" : o.status === "PRONTO" ? "pronto" : "em preparação"}.`);
       refresh();
     },
     onError: (e) => {
@@ -45,7 +45,7 @@ export default function Cozinha() {
       </div>
       <div className="kanban">
         {COLS.map((c) => {
-          const items = list.filter((o) => o.status === c.status);
+          const items = list.filter((o) => o.status === c.status || (c.status === "PRONTO" && o.status === "AGUARDANDO_ENTREGADOR"));
           return (
             <div key={c.status} className={`kanban-col ${c.cls}`} data-testid={`kanban-col-${c.status}`}>
               <div className="kanban-head">
@@ -78,7 +78,8 @@ export default function Cozinha() {
                         </>
                       )}
                     </div>
-                    {(can(user.role, "cozinha") || (c.status === "PRONTO" && can(user.role, "expedicao"))) && (
+                    {o.status === "AGUARDANDO_ENTREGADOR" && <div className="banner info" style={{ margin: "10px 0 0" }} data-testid={`kitchen-sent-${o.numero}`}>📦 Na fila da expedição — aguardando entregador</div>}
+                    {o.status === c.status && (can(user.role, "cozinha") || (c.status === "PRONTO" && can(user.role, "expedicao"))) && (
                       <button
                         className={`btn ${c.status === "PRONTO" ? "btn-success" : c.status === "EM_PREPARO" ? "btn-warning" : "btn-primary"}`}
                         type="button"
